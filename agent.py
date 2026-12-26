@@ -158,7 +158,13 @@ class SupportAgent:
                 )
             else:
                 result = self._record_tool("check_refund_eligibility", {"order_id": order_id})
-                if result.get("ok") and result.get("eligible"):
+                if result.get("code") == "invalid_delivery_age":
+                    answer = (
+                        f"تعذّر التحقق من تاريخ تسليم الطلب التجريبي {order_id}. تواصل مع خدمة العملاء لمراجعة أهلية الاسترجاع."
+                        if arabic else
+                        f"I couldn't verify the delivery date for demo order {order_id}. Contact support to check return eligibility."
+                    )
+                elif result.get("ok") and result.get("eligible"):
                     answer = (
                         f"الطلب التجريبي {order_id} ضمن فترة الاسترجاع البالغة 30 يومًا، ويمكنك طلب الاسترجاع. هذا فحص للأهلية فقط؛ لم يتم تقديم طلب استرجاع أو تنفيذ أي عملية رد أموال."
                         if arabic else

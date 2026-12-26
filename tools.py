@@ -40,7 +40,7 @@ def check_refund_eligibility(order_id: str) -> dict:
     if not order["ok"]:
         return order
     days = order.get("days_since_delivery")
-    if order["status"].lower() != "delivered" or days is None:
+    if order["status"].lower() != "delivered":
         return {
             "ok": True,
             "order_id": order["order_id"],
@@ -48,13 +48,19 @@ def check_refund_eligibility(order_id: str) -> dict:
             "reason": "The demo order must be delivered before its return window can be checked.",
             "policy_days": 30,
         }
-    eligible = int(days) <= 30
+    if type(days) is not int or days < 0:
+        return {
+            "ok": False,
+            "code": "invalid_delivery_age",
+            "error": "Delivery age is missing or invalid. Contact support to verify eligibility.",
+        }
+    eligible = days <= 30
     reason = (
         f"Delivered {days} days ago, within the 30-day demo return window."
         if eligible else
         f"Delivered {days} days ago, outside the 30-day demo return window."
     )
-    return {"ok": True, "order_id": order["order_id"], "eligible": eligible, "reason": reason, "days_since_delivery": int(days), "policy_days": 30}
+    return {"ok": True, "order_id": order["order_id"], "eligible": eligible, "reason": reason, "days_since_delivery": days, "policy_days": 30}
 
 
 def search_faq(question: str) -> dict:
