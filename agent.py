@@ -99,6 +99,18 @@ def _arabic_status(status: str) -> str:
     return {"shipped": "تم شحنه", "delivered": "تم تسليمه", "processing": "قيد التجهيز"}.get(status.lower(), status)
 
 
+def _order_error(order_id: str, result: dict[str, Any], arabic: bool) -> str:
+    if result.get("code") == "invalid_order_status":
+        return (
+            f"تعذّر التحقق من حالة الطلب التجريبي {order_id}. تواصل مع خدمة العملاء لمراجعة الطلب."
+            if arabic else f"I couldn't verify the status of demo order {order_id}. Please contact support."
+        )
+    return (
+        f"لم أتمكن من العثور على الطلب التجريبي {order_id}. راجع الرقم وحاول مرة أخرى."
+        if arabic else f"I couldn't find demo order {order_id}. Please check the ID and try again."
+    )
+
+
 class SupportAgent:
     """Small agent wrapper. OpenAI mode requires OPENAI_API_KEY; local mode is offline."""
 
@@ -188,10 +200,7 @@ class SupportAgent:
                     else:
                         answer = f"Demo order {order_id} is not currently eligible under the demo return policy. Reason: {reason}. If you believe this is incorrect, contact a support representative."
                 else:
-                    answer = (
-                        f"لم أتمكن من العثور على الطلب التجريبي {order_id}. راجع الرقم وحاول مرة أخرى."
-                        if arabic else f"I couldn't find demo order {order_id}. Please check the ID and try again."
-                    )
+                    answer = _order_error(order_id, result, arabic)
         elif not policy_question and any(term in text for term in tracking_terms):
             if not order_id:
                 answer = (
@@ -214,10 +223,7 @@ class SupportAgent:
                         eta_text = f" Estimated delivery: {eta}." if eta else " No estimated delivery is available in the demo record."
                         answer = f"Demo order {order_id} is currently marked as {result['status']}.{eta_text}"
                 else:
-                    answer = (
-                        f"لم أتمكن من العثور على الطلب التجريبي {order_id}. راجع الرقم وحاول مرة أخرى."
-                        if arabic else f"I couldn't find demo order {order_id}. Please check the ID and try again."
-                    )
+                    answer = _order_error(order_id, result, arabic)
         else:
             faq_terms = (
                 "shipping", "ship", "deliver", "delivery time", "policy", "payment", "pay", "accepted",
@@ -237,8 +243,7 @@ class SupportAgent:
                     answer = (f"حالة الطلب التجريبي {order_id}: {_arabic_status(result['status'])}." if arabic
                               else f"Demo order {order_id} status: {result['status']}.")
                 else:
-                    answer = (f"لم أتمكن من العثور على الطلب التجريبي {order_id}. راجع الرقم وحاول مرة أخرى." if arabic
-                              else f"I couldn't find demo order {order_id}. Please check the ID and try again.")
+                    answer = _order_error(order_id, result, arabic)
             else:
                 answer = (
                     "أهلًا! أقدر أساعدك في تتبّع الطلبات التجريبية، والتحقق من أهلية الاسترجاع، ومعلومات الشحن وطرق الدفع. جرّب: «فين الطلب ORD-1001؟» أو «هل أقدر أسترجع الطلب ORD-1002؟»."

@@ -23,13 +23,20 @@ def lookup_order(order_id: str) -> dict:
     """Return a minimal safe view of a demo order."""
     order_id = (order_id or "").strip().upper().replace(" ", "-")
     orders = _load_orders()
-    order = orders.get(order_id)
-    if not order:
+    if order_id not in orders:
         return {"ok": False, "error": "Order not found in fictional demo data."}
+    order = orders[order_id]
+    status = order.get("status") if isinstance(order, dict) else None
+    if not isinstance(status, str) or not status.strip():
+        return {
+            "ok": False,
+            "code": "invalid_order_status",
+            "error": "Order status is missing or invalid. Contact support to verify the order.",
+        }
     return {
         "ok": True,
         "order_id": order_id,
-        "status": order["status"],
+        "status": status.strip(),
         "estimated_delivery": order.get("estimated_delivery"),
         "days_since_delivery": order.get("days_since_delivery"),
     }
