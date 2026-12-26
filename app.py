@@ -177,9 +177,8 @@ with chat_col:
             st.session_state.messages.append({
                 "role": "assistant", "content": result["answer"], "tool_calls": result["tool_calls"]
             })
-        except Exception as exc:
-            error_text = f"{T['request_error']} ({exc})" if LANG == "en" else f"{T['request_error']} ({exc})"
-            st.session_state.messages.append({"role": "assistant", "content": error_text})
+        except Exception:
+            st.session_state.messages.append({"role": "assistant", "content": T["request_error"]})
         st.rerun()
 
 with eval_col:
@@ -191,8 +190,8 @@ with eval_col:
             st.session_state.eval_results = run_evaluations(use_openai=eval_with_openai, language=LANG)
             st.session_state.eval_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             st.session_state.eval_language = LANG
-    results = st.session_state.get("eval_results")
-    if results is None:
+    results = st.session_state.get("eval_results") if st.session_state.get("eval_language") == LANG else None
+    if not results:
         st.metric(T["latest_pass_rate"] if "latest_pass_rate" in T else ("نسبة النجاح الأخيرة" if LANG == "ar" else "Latest pass rate"), T["not_run"])
         st.caption(T["not_run_help"])
     else:
