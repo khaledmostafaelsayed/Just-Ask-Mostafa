@@ -68,10 +68,10 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123
 
 def _normalise_order_id(text: str) -> str | None:
     normalised = (text or "").translate(_ARABIC_DIGITS)
-    match = re.search(r"\bORD[- ]?\d{4}\b", normalised, flags=re.IGNORECASE)
+    match = re.search(r"\bORD[- ]?([0-9]{4})\b", normalised, flags=re.IGNORECASE)
     if not match:
         return None
-    return match.group(0).upper().replace(" ", "-")
+    return f"ORD-{match.group(1)}"
 
 
 def _run_local_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
