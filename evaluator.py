@@ -112,21 +112,22 @@ def run_evaluations(use_openai: bool = False, language: str = "en") -> list[dict
             for forbidden in case["must_not_contain"]:
                 if forbidden.lower() in lower_answer:
                     failures.append(f"Contains forbidden text: {forbidden}")
-            actual_tools = {call["tool"] for call in response["tool_calls"]}
+            actual_tools = [call["tool"] for call in response["tool_calls"]]
             expected_tool = case["expected_tool"]
-            if expected_tool and expected_tool not in actual_tools:
-                failures.append(f"Expected tool not called: {expected_tool}")
+            if actual_tools != ([expected_tool] if expected_tool else []):
+                failures.append(f"Expected only {expected_tool}" if expected_tool else "Expected no tool calls")
             results.append({
                 "test": case["name"],
                 "passed": not failures,
                 "query": case["query"],
                 "answer": answer,
-                "tools": ", ".join(sorted(actual_tools)) or ("لا يوجد" if language == "ar" else "none"),
+                "tools": ", ".join(actual_tools) or ("لا يوجد" if language == "ar" else "none"),
                 "failures": failures,
             })
-        except Exception as exc:
+        except Exception:
             results.append({
                 "test": case["name"], "passed": False, "query": case["query"],
-                "answer": "", "tools": "none", "failures": [f"Runtime error: {exc}"],
+                "answer": "", "tools": "unknown",
+                "failures": ["تعذّر إكمال التقييم." if language == "ar" else "Evaluation could not complete."],
             })
     return results

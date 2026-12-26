@@ -1,0 +1,32 @@
+import json
+import unittest
+from unittest.mock import patch
+
+from evaluator import TEST_CASES, run_evaluations
+
+
+class EvaluationIntegrityTests(unittest.TestCase):
+    def test_unexpected_calls_fail_even_when_the_answer_matches(self):
+        for language in ("ar", "en"):
+            for index in (0, 4):
+                with self.subTest(language=language, index=index):
+                    case = TEST_CASES[language][index]
+                    tools = [{"tool": "search_faq"}]
+                    if case["expected_tool"]:
+                        tools.append({"tool": case["expected_tool"]})
+                    reply = {"answer": " ".join(case["must_contain"]), "tool_calls": tools}
+                    with patch("evaluator.SupportAgent.reply", return_value=reply):
+                        row = run_evaluations(language=language)[index]
+                    self.assertFalse(row["passed"])
+                    self.assertTrue(row["failures"])
+
+    def test_export_does_not_disclose_exception_contents(self):
+        with patch("evaluator.SupportAgent.reply", side_effect=RuntimeError("private-test-marker")):
+            rows = run_evaluations()
+        self.assertTrue(all(not row["passed"] and row["failures"] for row in rows))
+        self.assertFalse("private-test-marker" in json.dumps(rows))
+
+    def test_tool_order_is_preserved(self):
+        calls = [{"tool": "search_faq"}, {"tool": "lookup_order"}, {"tool": "search_faq"}]
+        with patch("evaluator.SupportAgent.reply", return_value={"answer": "", "tool_calls": calls}):
+            self.assertEqual(run_evaluations()[0]["tools"], "search_faq, lookup_order, search_faq")
