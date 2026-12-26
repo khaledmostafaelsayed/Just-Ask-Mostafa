@@ -12,7 +12,18 @@ A bilingual Arabic/English portfolio project demonstrating a customer-support ag
 - Optional OpenAI Responses API function calling.
 - Six automated checks per language (Arabic and English) for order facts, tool use, missing IDs, unknown IDs, and refund-claim safety.
 - Downloadable JSON evaluation report.
-- Eleven unit tests, including Arabic chat and bilingual evaluation.
+- Offline checks for order formats, ambiguous requests, invalid delivery ages and policy matching.
+
+## Verify the demo before a walkthrough
+
+Run these commands from the project root with Python 3.10 or newer. Both work without Streamlit, an API key or an internet connection.
+
+```sh
+python check_demo.py
+python -m unittest discover -s tests -v
+```
+
+The first command prints a JSON summary for both languages. It returns exit code 1 if a suite is empty or a case fails. Only failed case names and counts are included. The second command runs the full unit suite. A passing demo does not certify a real store integration.
 
 ## Quick start — Windows + Visual Studio Code
 
@@ -54,21 +65,11 @@ A bilingual Arabic/English portfolio project demonstrating a customer-support ag
 
 ## Optional: connect an OpenAI model
 
-1. Copy `.env.example` to a new file named `.env` in the project root.
+1. Create a local file named `.env` in the project root.
 2. Put your API key after `OPENAI_API_KEY=` and optionally change `OPENAI_MODEL` to a model enabled for your account.
 3. Restart Streamlit, then choose **OpenAI API** in the sidebar.
 
 Keep `.env` private; it is included in `.gitignore`. API usage may incur charges. The local demo remains available without a key.
-
-## Run the tests
-
-In the VS Code terminal:
-
-```powershell
-python -m pytest -v
-```
-
-The tests use only the local data and do not call an external model. Expected result: **11 tests passed**.
 
 ## Example prompts
 
