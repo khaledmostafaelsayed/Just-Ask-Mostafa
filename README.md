@@ -111,3 +111,22 @@ The evaluator checks expected facts, forbidden claims, and whether the appropria
 
 **Built a bilingual Arabic/English customer-support agent in Python with order-lookup, refund-eligibility, and FAQ tools, plus an optional OpenAI tool-calling integration.**
 **Designed Arabic and English automated regression checks for grounded answers, correct tool use, unknown-order handling, and preventing false claims that refunds were processed.**
+
+## Optional voice controls
+
+Use a recent Streamlit build with [Components v2](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component).
+For an older installation, run `python -m pip install --upgrade streamlit` in the project environment.
+Older versions without v2 continue to support typed chat.
+
+1. Start the app locally and select English or العربية. Choose the local demo and use fictional examples.
+2. Select **Dictate** or **إملاء**. Grant microphone permission only if you want to dictate. Try “How long does shipping take?” or “مدة الشحن كام؟”.
+3. Check the editable transcript, particularly IDs like `ORD-1001`, then choose **Send question**. Dictation alone never submits a question to the agent.
+4. **Read aloud** speaks the latest assistant message. Use **Stop reading** to interrupt it. The voice follows the original reply language.
+
+The app uses browser speech features on demand. The [recognizer](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may send audio to a speech provider and require internet access.
+[Synthesis voices](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/getVoices) depend on your browser and device and may also use remote services.
+Use typed chat with local mode for offline operation. No speech API key is required. This feature does not store audio in the application.
+If recognition is unavailable, try localhost or HTTPS in a supported browser, check permission, or keep typing.
+
+Run `node --test tests/voice.test.mjs` with Node.js 20+ to exercise the controls with simulated speech APIs.
+The Python suite checks prompt handling with a simulated Streamlit component. For manual verification, test both languages, cancel and deny recording, review the draft, send once, clear chat, and check playback on a real device.

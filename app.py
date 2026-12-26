@@ -153,14 +153,44 @@ with st.sidebar:
         st.code("ORD-1001  •  Shipped\nORD-1002  •  Delivered 5 days ago\nORD-1003  •  Delivered 45 days ago")
     st.caption(T["sample_note"])
 
+
+def voice_question(messages: list[dict]) -> str | None:
+    """Keep older Streamlit installs usable, and send only reviewed text to the agent."""
+    component = getattr(getattr(getattr(st, "components", None), "v2", None), "component", None)
+    if not component:
+        st.caption("حدّث Streamlit لتفعيل الصوت." if LANG == "ar" else "Update Streamlit to enable voice.")
+        return None
+
+    voice = component(
+        "mostafa_voice",
+        html=(BASE_DIR / "voice.html").read_text(encoding="utf-8"),
+        css=(BASE_DIR / "voice.css").read_text(encoding="utf-8"),
+        js=(BASE_DIR / "voice.mjs").read_text(encoding="utf-8"),
+    )
+    latest = next((m for m in reversed(messages) if m["role"] == "assistant"), {})
+    result = voice(
+        key="mostafa_voice_" + LANG,
+        data={
+            "language": LANG,
+            "answer": latest.get("content", ""),
+            "answerLanguage": latest.get("language", LANG),
+        },
+        on_question_change=lambda: None,
+    )
+    question = getattr(result, "question", None)
+    if isinstance(question, str) and question.strip() and len(question) <= 350:
+        return question.strip()
+    return None
+
+
 chat_col, eval_col = st.columns([1.25, 0.95], gap="large")
 
 with chat_col:
     st.subheader(T["chat_title"])
     if "messages" not in st.session_state:
-        st.session_state.messages = [{"role": "assistant", "content": T["welcome"]}]
+        st.session_state.messages = [{"role": "assistant", "content": T["welcome"], "language": LANG}]
     if st.button(T["clear"], key="clear_chat"):
-        st.session_state.messages = [{"role": "assistant", "content": T["welcome"]}]
+        st.session_state.messages = [{"role": "assistant", "content": T["welcome"], "language": LANG}]
         st.rerun()
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
@@ -168,17 +198,19 @@ with chat_col:
             if message.get("tool_calls"):
                 with st.expander(T["tool_activity"]):
                     st.json(message["tool_calls"])
-    prompt = st.chat_input(T["chat_placeholder"])
+    spoken = voice_question(st.session_state.messages)
+    prompt = st.chat_input(T["chat_placeholder"]) or spoken
     if prompt:
         st.session_state.messages.append({"role": "user", "content": prompt})
         agent = SupportAgent(use_openai=use_openai, language=LANG)
         try:
             result = agent.reply(prompt)
             st.session_state.messages.append({
-                "role": "assistant", "content": result["answer"], "tool_calls": result["tool_calls"]
+                "role": "assistant", "content": result["answer"], "tool_calls": result["tool_calls"],
+                "language": LANG,
             })
         except Exception:
-            st.session_state.messages.append({"role": "assistant", "content": T["request_error"]})
+            st.session_state.messages.append({"role": "assistant", "content": T["request_error"], "language": LANG})
         st.rerun()
 
 with eval_col:
