@@ -66,11 +66,18 @@ TOOLS_SCHEMA = [
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
+class _AmbiguousOrderId(ValueError):
+    """The message refers to more than one distinct order."""
+
+
 def _normalise_order_id(text: str) -> str | None:
     normalised = (text or "").translate(_ARABIC_DIGITS)
-    match = re.search(r"\bORD[- ]?([0-9]{4})\b", normalised, flags=re.IGNORECASE)
+    matches = re.finditer(r"\bORD[- ]?([0-9]{4})\b", normalised, flags=re.IGNORECASE)
+    match = next(matches, None)
     if not match:
         return None
+    if any(other.group(1) != match.group(1) for other in matches):
+        raise _AmbiguousOrderId
     return f"ORD-{match.group(1)}"
 
 
@@ -122,8 +129,16 @@ class SupportAgent:
 
     def _reply_local(self, message: str) -> dict[str, Any]:
         text = message.lower()
-        order_id = _normalise_order_id(message)
         arabic = self.language == "ar"
+        try:
+            order_id = _normalise_order_id(message)
+        except _AmbiguousOrderId:
+            answer = (
+                "لقيت أكتر من رقم طلب. من فضلك ابعت رقم طلب واحد في كل رسالة."
+                if arabic else
+                "I found multiple order IDs. Please send one order ID per message."
+            )
+            return {"answer": answer, "tool_calls": [], "mode": self.mode}
 
         refund_terms = (
             "refund", "return", "money back", "reimburse", "استرجاع", "استرداد", "إرجاع", "ارجاع",

@@ -20,3 +20,21 @@ class OrderIdFormatTests(unittest.TestCase):
         call = result["tool_calls"][0]
         self.assertEqual(call["tool"], "lookup_order")
         self.assertEqual(call["arguments"]["order_id"], "ORD-1001")
+
+    def test_distinct_ids_require_clarification_before_any_tool_call(self):
+        cases = (
+            ("en", "Track ORD1001 and ORD-1002", "one order ID"),
+            ("ar", "هل أقدر أسترجع الطلب ORD ١٠٠٢ أو ord-۱۰۰۳؟", "رقم طلب واحد"),
+            ("en", "ORD-9999, ORD-1001", "one order ID"),
+        )
+        for language, message, prompt in cases:
+            with self.subTest(message=message):
+                result = SupportAgent(language=language).reply(message)
+                self.assertEqual(result["tool_calls"], [])
+                self.assertIn(prompt, result["answer"])
+
+    def test_repeated_formats_of_one_id_still_use_one_lookup(self):
+        result = SupportAgent().reply("Track ORD1001 (ord-١٠٠١) or ORD ۱۰۰۱")
+        self.assertIn("shipped", result["answer"].lower())
+        self.assertEqual(len(result["tool_calls"]), 1)
+        self.assertEqual(result["tool_calls"][0]["arguments"]["order_id"], "ORD-1001")
