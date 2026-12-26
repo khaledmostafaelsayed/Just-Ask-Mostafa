@@ -38,3 +38,39 @@ class PolicyQuestions(unittest.TestCase):
         reply = SupportAgent().reply("Check the refund policy for ORD-1003")
         self.assertIn("45 days", reply["answer"])
         self.assertEqual(reply["tool_calls"][0]["tool"], "check_refund_eligibility")
+
+    def test_shipping_with_an_id_uses_the_order_estimate(self):
+        cases = (
+            ("en", "When will ORD1001 ship?", "in 2 business days"),
+            ("en", "Has ORD-1001 shipped?", "Shipped"),
+            ("ar", "إمتى هيتم شحن ORD-١٠٠١؟", "خلال يومي عمل"),
+            ("ar", "امتى التوصيل لـ ORD-1001؟", "خلال يومي عمل"),
+        )
+        for language, message, expected in cases:
+            with self.subTest(message=message):
+                reply = SupportAgent(language=language).reply(message)
+                self.assertEqual([c["tool"] for c in reply["tool_calls"]], ["lookup_order"])
+                self.assertIn("ORD-1001", reply["answer"])
+                self.assertIn(expected, reply["answer"])
+
+    def test_unknown_order_does_not_receive_a_generic_shipping_estimate(self):
+        for language, message, expected in (
+            ("en", "When will ORD-9999 ship?", "couldn't find"),
+            ("ar", "موعد شحن ORD-٩٩٩٩؟", "لم أتمكن من العثور"),
+        ):
+            with self.subTest(message=message):
+                reply = SupportAgent(language=language).reply(message)
+                self.assertIn(expected, reply["answer"])
+                self.assertIn("ORD-9999", reply["answer"])
+                self.assertEqual([c["tool"] for c in reply["tool_calls"]], ["lookup_order"])
+
+    def test_shipping_terms_preserve_policy_and_return_routing(self):
+        for message, tool in (
+            ("How long does shipping take?", "search_faq"),
+            ("مدة الشحن كام؟", "search_faq"),
+            ("What is the membership payment policy for ORD-1001?", "search_faq"),
+            ("Can I return the shipment ORD-1002?", "check_refund_eligibility"),
+        ):
+            with self.subTest(message=message):
+                reply = SupportAgent().reply(message)
+                self.assertEqual([c["tool"] for c in reply["tool_calls"]], [tool])

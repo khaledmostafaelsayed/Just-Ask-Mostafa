@@ -161,6 +161,10 @@ class SupportAgent:
             "تتبع", "تابع", "حالة", "الطلب", "طلبي", "وصل", "مكان الطلب",
         )
 
+        shipping_with_id = order_id is not None and re.search(
+            r"\b(?:ship|shipped|shipping|shipment|deliver|delivered|(?:ال)?(?:شحن|توصيل|تسليم))\b",
+            text,
+        )
         policy_question = not order_id and re.search(
             r"\b(?:refund policy|return policy|return window|refund tim(?:e|ing)|refund take|"
             r"how long for (?:a )?refund|delivery time|سياسة الاسترجاع|فترة الاسترجاع|"
@@ -201,7 +205,7 @@ class SupportAgent:
                         answer = f"Demo order {order_id} is not currently eligible under the demo return policy. Reason: {reason}. If you believe this is incorrect, contact a support representative."
                 else:
                     answer = _order_error(order_id, result, arabic)
-        elif not policy_question and any(term in text for term in tracking_terms):
+        elif shipping_with_id or (not policy_question and any(term in text for term in tracking_terms)):
             if not order_id:
                 answer = (
                     "من فضلك ابعت رقم الطلب، مثل ORD-1001، علشان أبحث عنه في البيانات التجريبية. لا ترسل كلمات المرور أو بيانات بطاقات الدفع."
