@@ -106,3 +106,97 @@ test("speech and dictation cannot run together", () => {
   e.listen.onclick();
   assert.ok(recordings[0].aborted);
 });
+
+test("microphone uses an icon and accessible name without visible instructions", () => {
+  const {elements: e} = setup();
+  assert.equal(e.mic.textContent || "", "");
+  assert.ok(e.mic.title);
+  assert.match(readFileSync(new URL("../voice.html", import.meta.url), "utf8"), /id="mic"[^>]*>\s*<svg/);
+});
+
+for (const [language, first, second] of [["ar","مدة","الشحن"],["en","when","will it ship"]]) {
+  test(language + " pauses and cumulative interim events keep all words once", () => {
+    const {elements:e, recordings, sent} = setup(language);
+    e.mic.onclick();
+    const session = recordings[0];
+    assert.equal(session.continuous, true);
+    const parts = [Object.assign([{transcript:first}], {isFinal:true})];
+    session.onresult({results:parts});
+    parts.push(Object.assign([{transcript:"..."}], {isFinal:false}));
+    session.onresult({results:parts});
+    parts[1] = Object.assign([{transcript:second}], {isFinal:true});
+    session.onresult({results:parts});
+    assert.equal(e.draft.value, first + " " + second);
+    assert.deepEqual(sent, []);
+    e.mic.onclick();
+    assert.equal(e.draft.readOnly, false);
+    e.mic.onclick();
+    recordings[1].onresult(result("ORD1001"));
+    e.mic.onclick();
+    e.submitVoice.onclick();
+    assert.deepEqual(sent, [["question", first+" "+second+" ORD1001"]]);
+  });
+}
+
+test("browser pause restarts briefly, user stop cancels pending restarts", () => {
+  const {elements:e, recordings, sent} = setup();
+  const timers = new Map();
+  window.setTimeout = (fn,ms) => {timers.set(ms,fn);return ms};
+  window.clearTimeout = id => timers.delete(id);
+  e.mic.onclick();
+  recordings[0].onresult(result("طلب"));
+  recordings[0].onend();
+  const resume = timers.get(300);
+  assert.equal(typeof resume,"function");
+  resume();
+  recordings[1].onresult(result("جديد"));
+  recordings[1].onend();
+  e.mic.onclick();
+  assert.equal(timers.size,0);
+  assert.equal(e.draft.value,"طلب جديد");
+  assert.deepEqual(sent,[]);
+});
+
+test("a network failure preserves existing text without automatic retry", () => {
+  const {elements:e, recordings, sent} = setup("en");
+  e.mic.onclick();
+  recordings[0].onresult(result("hello"));
+  recordings[0].onerror({error:"network"});
+  recordings[0].onend();
+  assert.equal(e.draft.value,"hello");
+  assert.match(e.voiceStatus.textContent,/unavailable/);
+  assert.equal(recordings.length,1);
+  assert.deepEqual(sent,[]);
+});
+
+test("silence cap closes mic without sending, excessive length needs correction", () => {
+  const {elements:e, recordings, sent} = setup("en");
+  const timers = new Map();
+  window.setTimeout = (fn,ms) => {timers.set(ms,fn);return ms};
+  window.clearTimeout = id => timers.delete(id);
+  e.mic.onclick();
+  recordings[0].onresult(result("x".repeat(351)));
+  assert.ok(e.submitVoice.disabled);
+  e.submitVoice.onclick();
+  assert.deepEqual(sent,[]);
+  e.draft.value = "";
+  e.draft.oninput();
+  e.mic.onclick();
+  timers.get(15000)();
+  assert.ok(recordings[1].aborted);
+  assert.deepEqual(sent,[]);
+});
+
+test("overflow after an interim phrase never sends a partial question", () => {
+  const {elements:e, recordings, sent} = setup("en");
+  e.mic.onclick();
+  recordings[0].onresult(result("partial"));
+  recordings[0].onresult(result("x".repeat(351)));
+  e.submitVoice.onclick();
+  assert.deepEqual(sent, []);
+  assert.ok(e.submitVoice.disabled);
+  e.draft.value = "edited question";
+  e.draft.oninput();
+  e.submitVoice.onclick();
+  assert.deepEqual(sent,[["question","edited question"]]);
+});

@@ -10,3 +10,6 @@
 #voiceBox small {font-size:12px; display:block; margin:6px 0; opacity:.88}
 #voiceStatus:not(:empty) {margin-block:6px; font-weight:600}
 #voiceBox #draft {min-width:0; box-sizing:border-box; font-size:16px; flex:auto; width:60%}
+#voiceBox .voiceButtons button {border-radius:50%;display:grid;place-items:center;width:44px;height:44px;padding:0}
+#voiceBox .voiceButtons button[aria-pressed="true"] {background:#a72841;color:white;box-shadow:0 0 0 4px #a7284122}
+#voiceBox #draft[readonly] {border-color:#126455}

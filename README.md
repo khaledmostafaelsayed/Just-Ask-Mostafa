@@ -1,4 +1,8 @@
-# Mostafa Support AI (مصطفى للدعم الذكي) — Bilingual Customer Support Agent with Automated Evaluation
+<img src="assets/mustafa.png" width="76" alt="Just Ask Mustafa">
+
+# Just Ask Mustafa · اسأل مصطفى
+
+Open [the standalone website](Website/index.html) from your downloaded copy, or run `python Preview.py` for a local browser preview. The sample store uses approved FAQ answers and an estimated return window. Use the Streamlit application for fictional order lookup and automated evaluation. [Arabic guide](START_HERE_AR.md).
 
 A bilingual Arabic/English portfolio project demonstrating a customer-support agent, Python tools, right-to-left Arabic UI, and repeatable evaluation checks. The default mode runs locally without an API key. Optional OpenAI Responses API function calling lets a model choose when to use the same local tools.
 
@@ -88,7 +92,7 @@ English:
 
 ## Customise the name
 
-Edit `config.json` to update `brand_name`, `brand_name_en`, the two taglines, and the icon. The interface reads these settings at startup.
+Edit `config.json` to update `brand_name`, `brand_name_en`, the two taglines, and the icon (bundled image or emoji). The interface reads these settings at startup.
 
 ## Architecture
 
@@ -119,14 +123,14 @@ For an older installation, run `python -m pip install --upgrade streamlit` in th
 Older versions without v2 continue to support typed chat.
 
 1. Start the app locally and select English or العربية. Choose the local demo and use fictional examples.
-2. Select **Dictate** or **إملاء**. Grant microphone permission only if you want to dictate. Try “How long does shipping take?” or “مدة الشحن كام؟”.
-3. Check the editable transcript, particularly IDs like `ORD-1001`, then choose **Send question**. Dictation alone never submits a question to the agent.
-4. **Read aloud** speaks the latest assistant message. Use **Stop reading** to interrupt it. The voice follows the original reply language.
+2. Tap the microphone icon. Grant microphone permission only if you want to dictate. Try “How long does shipping take?” or “مدة الشحن كام؟”.
+3. Pause between phrases. Tap the microphone again to finish or wait for 15 seconds of inactivity. If the browser ends the session early, tap again to continue from the existing draft. Check the editable transcript, particularly IDs like `ORD-1001`, then choose **Send question**. Dictation alone never submits a question to the agent.
+4. Tap the speaker icon to hear the latest assistant message. Tap again to stop it. The voice follows the original reply language.
 
 The app uses browser speech features on demand. The [recognizer](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may send audio to a speech provider and require internet access.
 [Synthesis voices](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/getVoices) depend on your browser and device and may also use remote services.
 Use typed chat with local mode for offline operation. No speech API key is required. This feature does not store audio in the application.
 If recognition is unavailable, try localhost or HTTPS in a supported browser, check permission, or keep typing.
 
-Run `node --test tests/voice.test.mjs` with Node.js 20+ to exercise the controls with simulated speech APIs.
+Run `node --test tests/voice.test.mjs tests/site.test.mjs` with Node.js 20+ to exercise the controls with simulated speech APIs.
 The Python suite checks prompt handling with a simulated Streamlit component. For manual verification, test both languages, cancel and deny recording, review the draft, send once, clear chat, and check playback on a real device.
