@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -63,15 +64,25 @@ def check_refund_eligibility(order_id: str) -> dict:
     return {"ok": True, "order_id": order["order_id"], "eligible": eligible, "reason": reason, "days_since_delivery": days, "policy_days": 30}
 
 
+def _words(text: str) -> str:
+    text = re.sub(r"[\u0640\u064b-\u065f\u0670]", "", text.casefold())
+    return " ".join(re.findall(r"\w+", text))
+
+
 def search_faq(question: str) -> dict:
-    """Simple keyword FAQ retrieval for Arabic and English offline demos."""
-    q = (question or "").lower()
-    faq_items = _load_faq()
+    """Prefer a unique multi-word phrase over a generic single keyword."""
+    q = f" {_words(question or '')} "
     best_item = None
-    best_score = 0
-    for item in faq_items:
-        score = sum(1 for keyword in item["keywords"] if keyword.lower() in q)
-        if score > best_score:
+    best_score = (0, 0)
+    for item in _load_faq():
+        phrases = {_words(keyword) for keyword in item["keywords"]}
+        hits = [phrase for phrase in phrases if phrase and f" {phrase} " in q]
+        if not hits:
+            continue
+        score = (max(len(hit.split()) for hit in hits), len(hits))
+        if score == best_score:
+            best_item = None
+        elif score > best_score:
             best_item, best_score = item, score
     if best_item is None:
         return {"ok": False, "answer": None, "answer_ar": None, "error": "No matching FAQ found in demo data."}

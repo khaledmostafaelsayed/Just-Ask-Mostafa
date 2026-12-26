@@ -149,7 +149,13 @@ class SupportAgent:
             "تتبع", "تابع", "حالة", "الطلب", "طلبي", "وصل", "مكان الطلب",
         )
 
-        if any(term in text for term in refund_terms):
+        policy_question = not order_id and re.search(
+            r"\b(?:refund policy|return policy|return window|refund tim(?:e|ing)|refund take|"
+            r"how long for (?:a )?refund|delivery time|سياسة الاسترجاع|فترة الاسترجاع|"
+            r"مدة رد الأموال|متى يرجع المبلغ|متى ترجع الفلوس|وقت الاسترداد|مدة الاسترداد)\b",
+            text,
+        )
+        if not policy_question and any(term in text for term in refund_terms):
             if not order_id:
                 answer = (
                     "أقدر أتحقق من سياسة الاسترجاع التجريبية. ابعت رقم الطلب، مثل ORD-1002. من فضلك لا ترسل بيانات البطاقة أو كلمات المرور."
@@ -186,7 +192,7 @@ class SupportAgent:
                         f"لم أتمكن من العثور على الطلب التجريبي {order_id}. راجع الرقم وحاول مرة أخرى."
                         if arabic else f"I couldn't find demo order {order_id}. Please check the ID and try again."
                     )
-        elif any(term in text for term in tracking_terms):
+        elif not policy_question and any(term in text for term in tracking_terms):
             if not order_id:
                 answer = (
                     "من فضلك ابعت رقم الطلب، مثل ORD-1001، علشان أبحث عنه في البيانات التجريبية. لا ترسل كلمات المرور أو بيانات بطاقات الدفع."
@@ -219,7 +225,7 @@ class SupportAgent:
                 "مدة", "كام يوم", "كم يوم", "سياسة", "الدفع", "بطاقة", "بطاقات", "أبل باي", "ابل باي",
                 "وسائل الدفع", "طرق الدفع", "وقت الاسترداد", "مدة الاسترجاع", "متى يرجع المبلغ",
             )
-            if any(term in text for term in faq_terms):
+            if policy_question or any(term in text for term in faq_terms):
                 result = self._record_tool("search_faq", {"question": message})
                 answer = (result.get("answer_ar") if arabic else result.get("answer")) or (
                     "لم أجد إجابة مطابقة في الأسئلة الشائعة التجريبية. يُرجى التواصل مع ممثل خدمة العملاء للتأكد."
