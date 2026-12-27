@@ -43,3 +43,26 @@ class OrderStatusTests(unittest.TestCase):
         record = {"status": " Delivered ", "days_since_delivery": 5}
         with patch("tools._load_orders", return_value={"ORD-2001": record}):
             self.assertTrue(check_refund_eligibility("ORD-2001")["eligible"])
+
+    def test_invalid_estimate_keeps_status_without_exposing_fixture_data(self):
+        cases = (
+            ("en", "Track ORD2001", "Shipped", "No estimated delivery"),
+            ("ar", "تتبع الطلب ORD-٢٠٠١", "تم شحنه", "لا يوجد موعد تسليم تقديري"),
+        )
+        for estimate in (None, "", "   ", True, 2, ["fixture-only"], {"note": "fixture-only"}):
+            record = {"status": "Shipped", "estimated_delivery": estimate}
+            with patch("tools._load_orders", return_value={"ORD-2001": record}):
+                for language, message, status, unavailable in cases:
+                    with self.subTest(language=language, estimate=estimate):
+                        reply = SupportAgent(language=language).reply(message)
+                        self.assertIn(status, reply["answer"])
+                        self.assertIn(unavailable, reply["answer"])
+                        self.assertIsNone(reply["tool_calls"][0]["result"]["estimated_delivery"])
+                        self.assertNotIn("fixture-only", str(reply))
+
+    def test_padded_estimate_still_uses_arabic_translation(self):
+        record = {"status": "Shipped", "estimated_delivery": "  in 2 business days  "}
+        with patch("tools._load_orders", return_value={"ORD-2001": record}):
+            reply = SupportAgent(language="ar").reply("فين الطلب ORD2001؟")
+            self.assertIn("خلال يومي عمل", reply["answer"])
+            self.assertEqual(lookup_order("ORD-2001")["estimated_delivery"], "in 2 business days")

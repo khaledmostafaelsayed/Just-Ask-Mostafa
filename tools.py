@@ -33,11 +33,13 @@ def lookup_order(order_id: str) -> dict:
             "code": "invalid_order_status",
             "error": "Order status is missing or invalid. Contact support to verify the order.",
         }
+    estimate = order.get("estimated_delivery")
+    estimate = estimate.strip() if isinstance(estimate, str) else None
     return {
         "ok": True,
         "order_id": order_id,
         "status": status.strip(),
-        "estimated_delivery": order.get("estimated_delivery"),
+        "estimated_delivery": estimate or None,
         "days_since_delivery": order.get("days_since_delivery"),
     }
 
