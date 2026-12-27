@@ -9,7 +9,7 @@ import os
 import re
 from typing import Any
 
-from tools import check_refund_eligibility, lookup_order, search_faq
+from tools import check_refund_eligibility, lookup_order, normalise_words, search_faq
 
 SYSTEM_INSTRUCTIONS = """You are a careful customer support assistant for a fictional portfolio demo.
 
@@ -140,7 +140,7 @@ class SupportAgent:
         return result
 
     def _reply_local(self, message: str) -> dict[str, Any]:
-        text = message.lower()
+        text = normalise_words(message)
         arabic = self.language == "ar"
         try:
             order_id = _normalise_order_id(message)

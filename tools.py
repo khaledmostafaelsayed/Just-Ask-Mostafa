@@ -71,18 +71,19 @@ def check_refund_eligibility(order_id: str) -> dict:
     return {"ok": True, "order_id": order["order_id"], "eligible": eligible, "reason": reason, "days_since_delivery": days, "policy_days": 30}
 
 
-def _words(text: str) -> str:
+def normalise_words(text: str) -> str:
+    """Prepare text for intent and FAQ matching, never for parsing identifiers."""
     text = re.sub(r"[\u0640\u064b-\u065f\u0670]", "", text.casefold())
     return " ".join(re.findall(r"\w+", text))
 
 
 def search_faq(question: str) -> dict:
     """Prefer a unique multi-word phrase over a generic single keyword."""
-    q = f" {_words(question or '')} "
+    q = f" {normalise_words(question or '')} "
     best_item = None
     best_score = (0, 0)
     for item in _load_faq():
-        phrases = {_words(keyword) for keyword in item["keywords"]}
+        phrases = {normalise_words(keyword) for keyword in item["keywords"]}
         hits = [phrase for phrase in phrases if phrase and f" {phrase} " in q]
         if not hits:
             continue

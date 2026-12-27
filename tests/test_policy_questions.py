@@ -74,3 +74,31 @@ class PolicyQuestions(unittest.TestCase):
             with self.subTest(message=message):
                 reply = SupportAgent().reply(message)
                 self.assertEqual([c["tool"] for c in reply["tool_calls"]], [tool])
+
+    def test_policy_routing_handles_diacritics_spacing_and_punctuation(self):
+        cases = (
+            ("ar", "ما مُدّة ردّ الأموال؟", "refund_timing", "5 إلى 7"),
+            ("ar", "ما سِيَاسَة الاسترجاع؟", "returns", "30 يومًا"),
+            ("ar", "ما هي طُرُق الدَّفع؟", "payments", "Apple Pay"),
+            ("en", "What is the refund   policy?", "returns", "30 days"),
+            ("en", "What is the return-window?", "returns", "30 days"),
+        )
+        for language, message, topic, fact in cases:
+            with self.subTest(message=message):
+                reply = SupportAgent(language=language).reply(message)
+                self.assertEqual([c["tool"] for c in reply["tool_calls"]], ["search_faq"])
+                call = reply["tool_calls"][0]
+                self.assertEqual(call["arguments"]["question"], message)
+                self.assertEqual(call["result"]["topic"], topic)
+                self.assertIn(fact, reply["answer"])
+
+    def test_normalising_intent_preserves_order_id_rules(self):
+        agent = SupportAgent(language="ar")
+        reply = agent.reply("ممكن أسْتَرْجِع ORD-١٠٠٢؟")
+        self.assertEqual([c["tool"] for c in reply["tool_calls"]], ["check_refund_eligibility"])
+        self.assertIn("ORD-1002", reply["answer"])
+        for message in ("ممكن أسْتَرْجِع ORD--١٠٠٢؟", "ممكن أسْتَرْجِع ORD/1002؟"):
+            with self.subTest(message=message):
+                reply = agent.reply(message)
+                self.assertEqual(reply["tool_calls"], [])
+                self.assertIn("رقم الطلب", reply["answer"])
