@@ -1,4 +1,6 @@
-# Mostafa Support AI (مصطفى للدعم الذكي) — Bilingual Customer Support Agent with Automated Evaluation
+<img src="assets/mustafa.png" width="76" alt="Just Ask Mustafa">
+
+# Just Ask Mustafa · اسأل مصطفى
 
 A bilingual Arabic/English portfolio project demonstrating a customer-support agent, Python tools, right-to-left Arabic UI, and repeatable evaluation checks. The default mode runs locally without an API key. Optional OpenAI Responses API function calling lets a model choose when to use the same local tools.
 
@@ -88,7 +90,7 @@ English:
 
 ## Customise the name
 
-Edit `config.json` to update `brand_name`, `brand_name_en`, the two taglines, and the icon. The interface reads these settings at startup.
+Edit `config.json` to update `brand_name`, `brand_name_en`, the two taglines, and the icon (bundled image or emoji). The interface reads these settings at startup.
 
 ## Architecture
 

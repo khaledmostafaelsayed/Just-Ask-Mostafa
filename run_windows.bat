@@ -12,7 +12,7 @@ python -m pip install --upgrade pip
 if errorlevel 1 goto error
 python -m pip install -r requirements.txt
 if errorlevel 1 goto error
-echo Starting Mostafa Support AI in your browser...
+echo Starting Just Ask Mustafa in your browser...
 python -m streamlit run app.py
 if errorlevel 1 goto error
 goto end
