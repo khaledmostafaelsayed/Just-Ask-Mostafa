@@ -1,6 +1,6 @@
-<img src="assets/mustafa.png" width="76" alt="Just Ask Mustafa">
+<img src="assets/mostafa.png" width="76" alt="Just Ask Mostafa">
 
-# Just Ask Mustafa · اسأل مصطفى
+# Just Ask Mostafa · اسأل مصطفى
 
 A bilingual Arabic/English portfolio project demonstrating a customer-support agent, Python tools, right-to-left Arabic UI, and repeatable evaluation checks. The default mode runs locally without an API key. Optional OpenAI Responses API function calling lets a model choose when to use the same local tools.
 

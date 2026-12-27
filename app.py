@@ -18,17 +18,17 @@ try:
     BRAND = json.loads((BASE_DIR / "config.json").read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError):
     BRAND = {
-        "brand_name": "اسأل مصطفى", "brand_name_en": "Just Ask Mustafa",
+        "brand_name": "اسأل مصطفى", "brand_name_en": "Just Ask Mostafa",
         "tagline_ar": "مساعد ذكي لخدمة العملاء — تتبّع الطلبات، أهلية الاسترجاع، وتقييم الإجابات تلقائيًا",
         "tagline_en": "AI Customer Support · Order Tracking · Refund Eligibility · Automated Evaluation",
-        "icon": "assets/mustafa.png",
+        "icon": "assets/mostafa.png",
     }
 
-logo = BASE_DIR / "assets" / "mustafa.png"
-custom_icon = BRAND.get("icon", "assets/mustafa.png")
-use_logo = custom_icon == "assets/mustafa.png" and logo.is_file()
-page_icon = str(logo) if use_logo else ("🤝" if custom_icon == "assets/mustafa.png" else custom_icon)
-st.set_page_config(page_title=f"{BRAND.get('brand_name_en', 'Just Ask Mustafa')} — Customer Support Agent", page_icon=page_icon, layout="wide")
+logo = BASE_DIR / "assets" / "mostafa.png"
+custom_icon = BRAND.get("icon", "assets/mostafa.png")
+use_logo = custom_icon == "assets/mostafa.png" and logo.is_file()
+page_icon = str(logo) if use_logo else ("🤝" if custom_icon == "assets/mostafa.png" else custom_icon)
+st.set_page_config(page_title=f"{BRAND.get('brand_name_en', 'Just Ask Mostafa')} — Customer Support Agent", page_icon=page_icon, layout="wide")
 
 # Language selection is intentionally the first visible control.
 with st.sidebar:
@@ -77,7 +77,7 @@ T = {
         "order_tracking": "تتبع الطلبات",
     },
     "en": {
-        "brand": BRAND.get("brand_name_en", "Just Ask Mustafa"),
+        "brand": BRAND.get("brand_name_en", "Just Ask Mostafa"),
         "tagline": BRAND.get("tagline_en", "AI Customer Support · Order Tracking · Refund Eligibility · Automated Evaluation"),
         "demo_warning": "Portfolio demo only — all orders and policies are fictional. Do not enter real customer or payment data.",
         "configuration": "Configuration",
@@ -221,7 +221,7 @@ with eval_col:
             "total": total,
             "results": results,
         }
-        st.download_button(T["download"], data=json.dumps(export, ensure_ascii=False, indent=2), file_name="just_ask_mustafa_evaluation.json", mime="application/json", use_container_width=True)
+        st.download_button(T["download"], data=json.dumps(export, ensure_ascii=False, indent=2), file_name="just_ask_mostafa_evaluation.json", mime="application/json", use_container_width=True)
 
 st.divider()
 st.caption(T["footer"])
