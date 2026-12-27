@@ -2,11 +2,11 @@
 
 # Just Ask Mustafa · اسأل مصطفى
 
-Open [the standalone website](Website/index.html) from your downloaded copy, or run `python Preview.py` for a local browser preview. The sample store uses approved FAQ answers and an estimated return window. Use the Streamlit application for fictional order lookup and automated evaluation. [Arabic guide](START_HERE_AR.md).
-
 A bilingual Arabic/English portfolio project demonstrating a customer-support agent, Python tools, right-to-left Arabic UI, and repeatable evaluation checks. The default mode runs locally without an API key. Optional OpenAI Responses API function calling lets a model choose when to use the same local tools.
 
 > **Demo safety:** `data/orders.json` and `data/faq.json` contain fictional sample information. Do not connect this demo to real customer data or use it to make real refunds.
+
+Open [the standalone website](Website/index.html) from your downloaded copy, or run `python Preview.py` for a local browser preview. The sample store uses approved FAQ answers and an estimated return window. Use the Streamlit application for fictional order lookup and automated evaluation. [Arabic guide](START_HERE_AR.md).
 
 ## Features
 

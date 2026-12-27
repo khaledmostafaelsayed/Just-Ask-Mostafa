@@ -168,14 +168,14 @@ def voice_question(messages: list[dict]) -> str | None:
         return None
 
     voice = component(
-        "mostafa_voice",
+        "just_ask_mustafa_voice",
         html=(BASE_DIR / "voice.html").read_text(encoding="utf-8"),
         css=(BASE_DIR / "voice.css").read_text(encoding="utf-8"),
         js=(BASE_DIR / "voice.mjs").read_text(encoding="utf-8"),
     )
     latest = next((m for m in reversed(messages) if m["role"] == "assistant"), {})
     result = voice(
-        key="mostafa_voice_" + LANG,
+        key="just_ask_mustafa_voice_" + LANG,
         data={
             "language": LANG,
             "answer": latest.get("content", ""),
