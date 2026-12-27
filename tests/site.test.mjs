@@ -11,9 +11,9 @@ test("standalone site embeds the tested controls and a matching logo", () => {
   for (const asset of ["voice.mjs","voice.html","voice.css"]) {
     assert.ok(page.includes(read(asset).replace("export default function mountVoice","function mountVoice")));
   }
-  const logo=readFileSync(new URL("../assets/mustafa.png",import.meta.url)).toString("base64");
+  const logo=readFileSync(new URL("../assets/mostafa.png",import.meta.url)).toString("base64");
   assert.ok(page.includes(logo));
-  assert.ok(page.includes("اسأل مصطفى") && page.includes("Just Ask Mustafa"));
+  assert.ok(page.includes("اسأل مصطفى") && page.includes("Just Ask Mostafa"));
   assert.doesNotMatch(page,/https?:\/\/(?!www\.w3\.org)|fetch\(|XMLHttpRequest|sendBeacon|<script src/);
   new vm.Script(js);
 });

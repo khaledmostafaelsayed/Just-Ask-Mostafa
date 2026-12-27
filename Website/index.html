@@ -460,12 +460,12 @@ function draw(){
  document.documentElement.lang=language;document.documentElement.dir=t('rtl','ltr');
  document.documentElement.style.setProperty('--color',C.color);document.documentElement.style.setProperty('--ink',ink(C.color));
  const name=ar()?C.brandAr:C.brandEn;
- document.title=(C.demo?t('اسأل مصطفى','Just Ask Mustafa'):name)+' · '+t('مركز المساعدة','Help center');
+ document.title=(C.demo?t('اسأل مصطفى','Just Ask Mostafa'):name)+' · '+t('مركز المساعدة','Help center');
  $('mark').classList.toggle('sample',C.demo);
- set('name',C.demo?t('اسأل مصطفى','Just Ask Mustafa'):name);$('demo').hidden=!C.demo;set('demo',t('عرض تجريبي','Sample'));
+ set('name',C.demo?t('اسأل مصطفى','Just Ask Mostafa'):name);$('demo').hidden=!C.demo;set('demo',t('عرض تجريبي','Sample'));
  action('lang','language',t('English','العربية'));$('lang').lang=t('en','ar');
  set('eyebrow',C.demo?name:t('مركز المساعدة','HELP CENTER'));set('headline',t('إزاي نقدر نساعدك؟','How can we help?'));
- set('chatTitle',C.demo?t('اسأل مصطفى','Just Ask Mustafa'):t('مساعد المتجر','Store assistant'));set('tag',t('إجابات من سياسات المتجر','Answers from the store’s policies'));
+ set('chatTitle',C.demo?t('اسأل مصطفى','Just Ask Mostafa'):t('مساعد المتجر','Store assistant'));set('tag',t('إجابات من سياسات المتجر','Answers from the store’s policies'));
  label('clear',t('بدء محادثة جديدة','Start a new chat'));label('send',t('إرسال','Send'));
  $('query').placeholder=t('اكتب سؤالك هنا…','Ask a question…');label('query',$('query').placeholder);
  set('privacy',t('ما تكتبش أو تقول أي بيانات شخصية أو بيانات دفع.','Keep personal and payment details out of text and voice.'));

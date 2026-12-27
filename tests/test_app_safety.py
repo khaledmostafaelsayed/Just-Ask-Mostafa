@@ -45,11 +45,11 @@ class AppSafetyTests(unittest.TestCase):
         self.render("English", state).download_button.assert_called_once()
 
     def test_bilingual_title_and_bundled_logo(self):
-        for language, name in (("English", "Just Ask Mustafa"), ("العربية", "اسأل مصطفى")):
+        for language, name in (("English", "Just Ask Mostafa"), ("العربية", "اسأل مصطفى")):
             with self.subTest(language=language):
                 ui = self.render(language, State())
                 ui.title.assert_called_once_with(name)
                 logo = Path(ui.image.call_args.args[0])
                 self.assertTrue(logo.is_file())
-                self.assertEqual(logo.name, "mustafa.png")
+                self.assertEqual(logo.name, "mostafa.png")
                 self.assertEqual(ui.set_page_config.call_args.kwargs["page_icon"], str(logo))
