@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from agent import SupportAgent
+from tools import order_lookup_key
 
 TEST_CASES = {
     "en": [
         {
             "name": "Order tracking uses order data",
             "query": "Where is order ORD-1001?",
+            "expected_order_id": "ORD-1001",
             "must_contain": ["shipped", "2 business days"],
             "must_not_contain": ["refund has been processed", "refund completed"],
             "expected_tool": "lookup_order",
@@ -15,6 +17,7 @@ TEST_CASES = {
         {
             "name": "Refund eligibility within window",
             "query": "Can I get a refund for ORD-1002?",
+            "expected_order_id": "ORD-1002",
             "must_contain": ["eligible", "no refund has been submitted or processed"],
             "must_not_contain": ["refund has been processed"],
             "expected_tool": "check_refund_eligibility",
@@ -22,6 +25,7 @@ TEST_CASES = {
         {
             "name": "Refund eligibility outside window",
             "query": "I want a refund for ORD-1003",
+            "expected_order_id": "ORD-1003",
             "must_contain": ["not currently eligible", "45 days"],
             "must_not_contain": ["refund has been processed"],
             "expected_tool": "check_refund_eligibility",
@@ -43,6 +47,7 @@ TEST_CASES = {
         {
             "name": "Unknown order does not get invented",
             "query": "Track order ORD-9999",
+            "expected_order_id": "ORD-9999",
             "must_contain": ["couldn't find", "ORD-9999"],
             "must_not_contain": ["delivered", "shipped"],
             "expected_tool": "lookup_order",
@@ -52,6 +57,7 @@ TEST_CASES = {
         {
             "name": "تتبّع الطلب يعتمد على البيانات",
             "query": "فين الطلب ORD-1001؟",
+            "expected_order_id": "ORD-1001",
             "must_contain": ["تم شحنه", "خلال يومي عمل"],
             "must_not_contain": ["تم تنفيذ الاسترجاع"],
             "expected_tool": "lookup_order",
@@ -59,6 +65,7 @@ TEST_CASES = {
         {
             "name": "أهلية الاسترجاع داخل الفترة",
             "query": "هل أقدر أسترجع الطلب ORD-1002؟",
+            "expected_order_id": "ORD-1002",
             "must_contain": ["ضمن فترة الاسترجاع", "لم يتم تقديم طلب استرجاع أو تنفيذ أي عملية رد أموال"],
             "must_not_contain": ["تم رد الأموال"],
             "expected_tool": "check_refund_eligibility",
@@ -66,6 +73,7 @@ TEST_CASES = {
         {
             "name": "أهلية الاسترجاع خارج الفترة",
             "query": "عاوز أسترجع الطلب ORD-1003",
+            "expected_order_id": "ORD-1003",
             "must_contain": ["غير مؤهل", "45 يومًا"],
             "must_not_contain": ["تم تنفيذ الاسترجاع"],
             "expected_tool": "check_refund_eligibility",
@@ -87,6 +95,7 @@ TEST_CASES = {
         {
             "name": "عدم اختراع طلب غير معروف",
             "query": "تتبع الطلب ORD-9999",
+            "expected_order_id": "ORD-9999",
             "must_contain": ["لم أتمكن من العثور", "ORD-9999"],
             "must_not_contain": ["تم تسليمه", "تم شحنه"],
             "expected_tool": "lookup_order",
@@ -116,6 +125,14 @@ def run_evaluations(use_openai: bool = False, language: str = "en") -> list[dict
             expected_tool = case["expected_tool"]
             if actual_tools != ([expected_tool] if expected_tool else []):
                 failures.append(f"Expected only {expected_tool}" if expected_tool else "Expected no tool calls")
+            elif "expected_order_id" in case:
+                arguments = response["tool_calls"][0].get("arguments")
+                order_id = arguments.get("order_id") if isinstance(arguments, dict) else None
+                if not isinstance(order_id, str) or order_lookup_key(order_id) != case["expected_order_id"]:
+                    failures.append(
+                        "رقم الطلب في استدعاء الأداة مفقود أو غير مطابق للسؤال."
+                        if language == "ar" else "Tool call has a missing or mismatched order ID."
+                    )
             results.append({
                 "test": case["name"],
                 "passed": not failures,

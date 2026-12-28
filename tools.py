@@ -19,9 +19,14 @@ def _load_faq() -> list[dict]:
         return json.load(file)
 
 
+def order_lookup_key(order_id: str) -> str:
+    """Use the same fixture key for tool calls and evaluation checks."""
+    return (order_id or "").strip().upper().replace(" ", "-")
+
+
 def lookup_order(order_id: str) -> dict:
     """Return a minimal safe view of a demo order."""
-    order_id = (order_id or "").strip().upper().replace(" ", "-")
+    order_id = order_lookup_key(order_id)
     orders = _load_orders()
     if order_id not in orders:
         return {"ok": False, "error": "Order not found in fictional demo data."}

@@ -30,3 +30,30 @@ class EvaluationIntegrityTests(unittest.TestCase):
         calls = [{"tool": "search_faq"}, {"tool": "lookup_order"}, {"tool": "search_faq"}]
         with patch("evaluator.SupportAgent.reply", return_value={"answer": "", "tool_calls": calls}):
             self.assertEqual(run_evaluations()[0]["tools"], "search_faq, lookup_order, search_faq")
+
+    def test_order_checks_reject_wrong_or_missing_ids_without_exporting_arguments(self):
+        for language in ("ar", "en"):
+            for index, case in enumerate(TEST_CASES[language]):
+                if case["expected_tool"] not in ("lookup_order", "check_refund_eligibility"):
+                    continue
+                for arguments in ({"order_id": "ORD-8080"}, {}, {"order_id": ["private-test-marker"]}):
+                    with self.subTest(language=language, case=case["name"], arguments=arguments):
+                        reply = {
+                            "answer": " ".join(case["must_contain"]),
+                            "tool_calls": [{"tool": case["expected_tool"], "arguments": arguments}],
+                        }
+                        with patch("evaluator.SupportAgent.reply", return_value=reply):
+                            row = run_evaluations(language=language)[index]
+                        self.assertFalse(row["passed"])
+                        self.assertIn("رقم الطلب" if language == "ar" else "order ID", row["failures"][0])
+                        self.assertNotIn("ORD-8080", json.dumps(row))
+                        self.assertNotIn("private-test-marker", json.dumps(row))
+
+    def test_equivalent_tool_argument_still_passes(self):
+        case = TEST_CASES["en"][0]
+        reply = {
+            "answer": " ".join(case["must_contain"]),
+            "tool_calls": [{"tool": "lookup_order", "arguments": {"order_id": " ord 1001 "}}],
+        }
+        with patch("evaluator.SupportAgent.reply", return_value=reply):
+            self.assertTrue(run_evaluations()[0]["passed"])
