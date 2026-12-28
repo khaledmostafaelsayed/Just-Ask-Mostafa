@@ -38,3 +38,21 @@ class OrderIdFormatTests(unittest.TestCase):
         self.assertIn("shipped", result["answer"].lower())
         self.assertEqual(len(result["tool_calls"]), 1)
         self.assertEqual(result["tool_calls"][0]["arguments"]["order_id"], "ORD-1001")
+
+    def test_attached_arabic_conjunction_does_not_hide_a_second_order(self):
+        for message in (
+            "تتبع ORD-1001 وORD-١٠٠٢",
+            "هل أقدر أرجع ORD-١٠٠٢ أوord۱۰۰۳؟",
+            "أسترجع ORD1002 اوORD 1003؟",
+        ):
+            with self.subTest(message=message):
+                result = SupportAgent(language="ar").reply(message)
+                self.assertEqual([call["tool"] for call in result["tool_calls"]], [])
+                self.assertIn("رقم طلب واحد", result["answer"])
+
+    def test_arabic_conjunction_requires_a_word_boundary(self):
+        self.assertEqual(_normalise_order_id("وORD١٠٠١"), "ORD-1001")
+        self.assertEqual(_normalise_order_id("ORD1001 وORD-۱۰۰۱"), "ORD-1001")
+        for value in ("هوORD1001", "XوORD1001", "وORD10010", "وORD-1001A"):
+            with self.subTest(value=value):
+                self.assertIsNone(_normalise_order_id(value))

@@ -72,7 +72,8 @@ class _AmbiguousOrderId(ValueError):
 
 def _normalise_order_id(text: str) -> str | None:
     normalised = (text or "").translate(_ARABIC_DIGITS)
-    matches = re.finditer(r"\bORD[- ]?([0-9]{4})\b", normalised, flags=re.IGNORECASE)
+    # Arabic "and" or "or" may attach directly to an ID. Keep the outer word boundary.
+    matches = re.finditer(r"\b(?:و|أو|او)?ORD[- ]?([0-9]{4})\b", normalised, flags=re.IGNORECASE)
     match = next(matches, None)
     if not match:
         return None
