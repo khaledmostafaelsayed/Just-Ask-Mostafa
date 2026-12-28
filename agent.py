@@ -66,14 +66,27 @@ TOOLS_SCHEMA = [
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
+# Arabic "and" or "or" may attach directly to an ID. Keep the outer word boundary.
+_ORDER_PREFIX = r"\b(?:و|أو|او)?ORD"
+_ORDER_ID = re.compile(_ORDER_PREFIX + r"[- ]?([0-9]{4})\b", re.IGNORECASE)
+_ORDER_CANDIDATE = re.compile(_ORDER_PREFIX + r"[- /_]*\d", re.IGNORECASE)
+
+
+def _has_malformed_order_id(text: str) -> bool:
+    normalised = text.translate(_ARABIC_DIGITS)
+    return any(
+        not _ORDER_ID.match(normalised, candidate.start())
+        for candidate in _ORDER_CANDIDATE.finditer(normalised)
+    )
+
+
 class _AmbiguousOrderId(ValueError):
     """The message refers to more than one distinct order."""
 
 
 def _normalise_order_id(text: str) -> str | None:
     normalised = (text or "").translate(_ARABIC_DIGITS)
-    # Arabic "and" or "or" may attach directly to an ID. Keep the outer word boundary.
-    matches = re.finditer(r"\b(?:و|أو|او)?ORD[- ]?([0-9]{4})\b", normalised, flags=re.IGNORECASE)
+    matches = _ORDER_ID.finditer(normalised)
     match = next(matches, None)
     if not match:
         return None
@@ -150,6 +163,15 @@ class SupportAgent:
                 "لقيت أكتر من رقم طلب. من فضلك ابعت رقم طلب واحد في كل رسالة."
                 if arabic else
                 "I found multiple order IDs. Please send one order ID per message."
+            )
+            return {"answer": answer, "tool_calls": [], "mode": self.mode}
+
+        # A malformed reference must not fall through to a policy or another order.
+        if _has_malformed_order_id(message):
+            answer = (
+                "راجع رقم الطلب وابعت رقم واحد بصيغة ORD-1001."
+                if arabic else
+                "Please check the order ID and send one in the format ORD-1001."
             )
             return {"answer": answer, "tool_calls": [], "mode": self.mode}
 

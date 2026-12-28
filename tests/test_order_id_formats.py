@@ -56,3 +56,20 @@ class OrderIdFormatTests(unittest.TestCase):
         for value in ("هوORD1001", "XوORD1001", "وORD10010", "وORD-1001A"):
             with self.subTest(value=value):
                 self.assertIsNone(_normalise_order_id(value))
+
+    def test_malformed_ids_prompt_for_correction_before_any_tool_call(self):
+        cases = (
+            ("en", "When will ORD--1001 ship?", "order ID"),
+            ("en", "Shipping for ord10010?", "order ID"),
+            ("en", "What is the delivery time for ORD-123?", "order ID"),
+            ("ar", "موعد شحن ORD/١٠٠١؟", "رقم الطلب"),
+            ("ar", "توصيل ORD-۱۰۰۱X؟", "رقم الطلب"),
+            ("en", "Refund ORD-1002 or ORD-100?", "order ID"),
+            ("ar", "تتبع ORD-١٠٠١ وORD--١٠٠٢", "رقم الطلب"),
+        )
+        for language, message, prompt in cases:
+            with self.subTest(message=message):
+                result = SupportAgent(language=language).reply(message)
+                self.assertEqual([call["tool"] for call in result["tool_calls"]], [])
+                self.assertIn(prompt, result["answer"])
+                self.assertIn("ORD-1001", result["answer"])
