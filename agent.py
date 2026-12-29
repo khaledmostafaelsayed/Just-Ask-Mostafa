@@ -68,7 +68,8 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123
 
 # Arabic "and" or "or" may attach directly to an ID. Keep the outer word boundary.
 _ORDER_PREFIX = r"\b(?:و|أو|او)?ORD"
-_ORDER_ID = re.compile(_ORDER_PREFIX + r"[- ]?([0-9]{4})\b", re.IGNORECASE)
+# A word boundary alone would truncate a longer reference such as ORD-1002-1.
+_ORDER_ID = re.compile(_ORDER_PREFIX + r"[- ]?([0-9]{4})\b(?![-/]\d)", re.IGNORECASE)
 _ORDER_CANDIDATE = re.compile(_ORDER_PREFIX + r"[- /_]*\d", re.IGNORECASE)
 
 
