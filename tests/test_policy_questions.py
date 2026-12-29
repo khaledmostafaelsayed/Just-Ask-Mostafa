@@ -21,6 +21,26 @@ class PolicyQuestions(unittest.TestCase):
                 self.assertEqual([c["tool"] for c in result["tool_calls"]], ["search_faq"])
                 self.assertEqual(result["tool_calls"][0]["result"]["topic"], topic)
 
+    def test_card_and_payment_questions_reach_the_bilingual_faq(self):
+        for language, message in (
+            ("en", "Can I use a credit card?"),
+            ("en", "Do you take debit cards?"),
+            ("ar", "ما هي طرق السداد؟"),
+            ("ar", "بتدفعوا ازاي؟"),
+            ("ar", "بتدفعوا إزاي؟"),
+        ):
+            with self.subTest(message=message):
+                reply = SupportAgent(language=language).reply(message)
+                self.assertEqual([c["tool"] for c in reply["tool_calls"]], ["search_faq"])
+                result = reply["tool_calls"][0]["result"]
+                self.assertEqual(result["topic"], "payments")
+                self.assertEqual(reply["answer"], result["answer_ar" if language == "ar" else "answer"])
+
+    def test_card_inside_an_unrelated_word_does_not_trigger_the_faq(self):
+        for message in ("discard", "postcards"):
+            with self.subTest(message=message):
+                self.assertEqual(SupportAgent().reply(message)["tool_calls"], [])
+
     def test_personal_requests_still_need_an_id(self):
         for message in ("I want a refund", "Where is my delivery?", "عاوز أسترجع طلبي"):
             with self.subTest(message=message):

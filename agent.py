@@ -258,7 +258,8 @@ class SupportAgent:
                 "مدة", "كام يوم", "كم يوم", "سياسة", "الدفع", "بطاقة", "بطاقات", "أبل باي", "ابل باي",
                 "وسائل الدفع", "طرق الدفع", "وقت الاسترداد", "مدة الاسترجاع", "متى يرجع المبلغ",
             )
-            if policy_question or any(term in text for term in faq_terms):
+            payment_question = re.search(r"\b(?:cards?|طرق السداد|بتدفعوا [اإ]زاي)\b", text)
+            if policy_question or payment_question or any(term in text for term in faq_terms):
                 result = self._record_tool("search_faq", {"question": message})
                 answer = (result.get("answer_ar") if arabic else result.get("answer")) or (
                     "لم أجد إجابة مطابقة في الأسئلة الشائعة التجريبية. يُرجى التواصل مع ممثل خدمة العملاء للتأكد."

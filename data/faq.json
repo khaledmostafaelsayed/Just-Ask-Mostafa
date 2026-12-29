@@ -79,6 +79,7 @@
       "pay",
       "accepted",
       "card",
+      "cards",
       "apple pay",
       "الدفع",
       "طرق الدفع",
@@ -89,6 +90,7 @@
       "أبل باي",
       "وسيلة الدفع",
       "بتدفعوا ازاي",
+      "بتدفعوا إزاي",
       "طرق السداد"
     ],
     "answer": "The demo store lists credit/debit cards and Apple Pay as accepted payment methods. This is fictional sample information.",
