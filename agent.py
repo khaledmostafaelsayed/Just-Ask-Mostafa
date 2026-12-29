@@ -115,6 +115,11 @@ def _arabic_status(status: str) -> str:
 
 
 def _order_error(order_id: str, result: dict[str, Any], arabic: bool) -> str:
+    if result.get("code") == "order_data_unavailable":
+        return (
+            "بيانات الطلبات غير متاحة حاليًا في النسخة التجريبية. تواصل مع خدمة العملاء للتحقق من الطلب."
+            if arabic else "Demo order data is unavailable. Please contact support to verify the order."
+        )
     if result.get("code") == "invalid_order_status":
         return (
             f"تعذّر التحقق من حالة الطلب التجريبي {order_id}. تواصل مع خدمة العملاء لمراجعة الطلب."

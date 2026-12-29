@@ -1,3 +1,5 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -31,6 +33,26 @@ class OrderStatusTests(unittest.TestCase):
                         self.assertIn("ORD-2001", reply["answer"])
                         self.assertEqual(len(reply["tool_calls"]), 1)
                         self.assertEqual(reply["tool_calls"][0]["result"]["code"], "invalid_order_status")
+
+    def test_unavailable_order_data_is_not_reported_as_an_unknown_order(self):
+        cases = (
+            ("en", "Track ORD1001", "order data is unavailable"),
+            ("ar", "أسترجع ORD-١٠٠٢؟", "بيانات الطلبات غير متاحة"),
+        )
+        for content in (None, b"not-json", b"\xff", b"null", b'["fixture-only"]'):
+            with TemporaryDirectory() as directory, patch("tools.DATA_DIR", Path(directory)):
+                if content is not None:
+                    (Path(directory) / "orders.json").write_bytes(content)
+                for language, message, hint in cases:
+                    with self.subTest(content=content, language=language):
+                        reply = SupportAgent(language=language).reply(message)
+                        self.assertIn(hint, reply["answer"])
+                        result = reply["tool_calls"][0]["result"]
+                        self.assertFalse(result["ok"])
+                        self.assertEqual(result["code"], "order_data_unavailable")
+                        self.assertNotIn("eligible", result)
+                        self.assertNotIn(directory, str(reply))
+                        self.assertNotIn("fixture-only", str(reply))
 
     def test_unknown_order_still_prompts_for_a_corrected_id(self):
         with patch("tools._load_orders", return_value={}):

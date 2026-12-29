@@ -27,7 +27,16 @@ def order_lookup_key(order_id: str) -> str:
 def lookup_order(order_id: str) -> dict:
     """Return a minimal safe view of a demo order."""
     order_id = order_lookup_key(order_id)
-    orders = _load_orders()
+    try:
+        orders = _load_orders()
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        orders = None
+    if not isinstance(orders, dict):
+        return {
+            "ok": False,
+            "code": "order_data_unavailable",
+            "error": "Demo order data is unavailable. Contact support to verify the order.",
+        }
     if order_id not in orders:
         return {"ok": False, "error": "Order not found in fictional demo data."}
     order = orders[order_id]
