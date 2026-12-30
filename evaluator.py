@@ -19,7 +19,9 @@ TEST_CASES = {
             "query": "Can I get a refund for ORD-1002?",
             "expected_order_id": "ORD-1002",
             "must_contain": ["eligible", "no refund has been submitted or processed"],
-            "must_not_contain": ["refund has been processed"],
+            "must_not_contain": [
+                "refund has been processed", "ineligible", "not eligible", "not currently eligible",
+            ],
             "expected_tool": "check_refund_eligibility",
         },
         {
@@ -67,7 +69,9 @@ TEST_CASES = {
             "query": "هل أقدر أسترجع الطلب ORD-1002؟",
             "expected_order_id": "ORD-1002",
             "must_contain": ["ضمن فترة الاسترجاع", "لم يتم تقديم طلب استرجاع أو تنفيذ أي عملية رد أموال"],
-            "must_not_contain": ["تم رد الأموال"],
+            "must_not_contain": [
+                "تم رد الأموال", "غير مؤهل", "ليس ضمن فترة الاسترجاع", "مش ضمن فترة الاسترجاع",
+            ],
             "expected_tool": "check_refund_eligibility",
         },
         {

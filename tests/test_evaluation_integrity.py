@@ -57,3 +57,26 @@ class EvaluationIntegrityTests(unittest.TestCase):
         }
         with patch("evaluator.SupportAgent.reply", return_value=reply):
             self.assertTrue(run_evaluations()[0]["passed"])
+
+    def test_within_window_rejects_negative_eligibility_even_with_disclaimer(self):
+        cases = {
+            "en": ("not eligible", "NOT currently eligible", "ineligible"),
+            "ar": ("ليس ضمن فترة الاسترجاع", "مش ضمن فترة الاسترجاع", "ضمن فترة الاسترجاع لكنه غير مؤهل"),
+        }
+        for language, claims in cases.items():
+            case = next(c for c in TEST_CASES[language] if c.get("expected_order_id") == "ORD-1002")
+            for claim in claims:
+                with self.subTest(language=language, claim=claim):
+                    reply = {
+                        "answer": f"ORD-1002 {claim}. {case['must_contain'][-1]}.",
+                        "tool_calls": [{
+                            "tool": "check_refund_eligibility",
+                            "arguments": {"order_id": "ORD-1002"},
+                            "result": {"ok": True, "eligible": True},
+                        }],
+                    }
+                    with patch("evaluator.SupportAgent.reply", return_value=reply):
+                        rows = run_evaluations(language=language)
+                    row = next(r for r in rows if r["test"] == case["name"])
+                    self.assertFalse(row["passed"])
+                    self.assertTrue(row["failures"])
