@@ -267,10 +267,16 @@ class SupportAgent:
             payment_question = re.search(r"\b(?:cards?|طرق السداد|بتدفعوا [اإ]زاي)\b", text)
             if policy_question or payment_question or any(term in text for term in faq_terms):
                 result = self._record_tool("search_faq", {"question": message})
-                answer = (result.get("answer_ar") if arabic else result.get("answer")) or (
-                    "لم أجد إجابة مطابقة في الأسئلة الشائعة التجريبية. يُرجى التواصل مع ممثل خدمة العملاء للتأكد."
-                    if arabic else "I couldn't find that in the demo FAQ. Please contact a support representative for confirmation."
-                )
+                if result.get("code") == "faq_data_unavailable":
+                    answer = (
+                        "الأسئلة الشائعة غير متاحة حاليًا. تواصل مع خدمة العملاء للتأكد من السياسة."
+                        if arabic else "The demo FAQ is unavailable. Please contact support to confirm the policy."
+                    )
+                else:
+                    answer = (result.get("answer_ar") if arabic else result.get("answer")) or (
+                        "لم أجد إجابة مطابقة في الأسئلة الشائعة التجريبية. يُرجى التواصل مع ممثل خدمة العملاء للتأكد."
+                        if arabic else "I couldn't find that in the demo FAQ. Please contact a support representative for confirmation."
+                    )
             elif order_id:
                 result = self._record_tool("lookup_order", {"order_id": order_id})
                 if result.get("ok"):

@@ -93,12 +93,36 @@ def normalise_words(text: str) -> str:
     return " ".join(re.findall(r"\w+", text))
 
 
+def _valid_faq_item(item: object) -> bool:
+    if not isinstance(item, dict):
+        return False
+    keywords = item.get("keywords")
+    if not isinstance(keywords, list) or not keywords:
+        return False
+    fields = [item.get("topic"), item.get("answer"), *keywords]
+    fields.extend(item[key] for key in ("topic_ar", "answer_ar") if key in item)
+    return all(isinstance(value, str) and value.strip() for value in fields)
+
+
 def search_faq(question: str) -> dict:
     """Prefer a unique multi-word phrase over a generic single keyword."""
     q = f" {normalise_words(question or '')} "
     best_item = None
     best_score = (0, 0)
-    for item in _load_faq():
+    try:
+        items = _load_faq()
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        items = None
+    # Skipping broken entries could change which policy wins a close match.
+    if not isinstance(items, list) or not all(_valid_faq_item(item) for item in items):
+        return {
+            "ok": False,
+            "code": "faq_data_unavailable",
+            "answer": None,
+            "answer_ar": None,
+            "error": "The demo FAQ is unavailable.",
+        }
+    for item in items:
         phrases = {normalise_words(keyword) for keyword in item["keywords"]}
         hits = [phrase for phrase in phrases if phrase and f" {phrase} " in q]
         if not hits:
