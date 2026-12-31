@@ -1,0 +1,12 @@
+<div id="voiceBox">
+  <div class="voiceButtons">
+    <button type="button" id="mic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg></button>
+    <button type="button" id="listen"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+  </div>
+  <small id="voiceNotice"></small>
+  <div id="voiceStatus" role="status" aria-live="polite"></div>
+  <div id="reviewVoice" hidden>
+    <input id="draft" dir="auto" maxlength="350" autocomplete="off" spellcheck="false">
+    <button type="button" id="submitVoice"></button>
+  </div>
+</div>

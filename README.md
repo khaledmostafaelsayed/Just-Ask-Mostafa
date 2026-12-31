@@ -6,6 +6,8 @@ A bilingual Arabic/English portfolio project demonstrating a customer-support ag
 
 > **Demo safety:** `data/orders.json` and `data/faq.json` contain fictional sample information. Do not connect this demo to real customer data or use it to make real refunds.
 
+Open [the standalone website](Website/index.html) from your downloaded copy, or run `python Preview.py` for a local browser preview. The sample store uses approved FAQ answers and an estimated return window. Use the Streamlit application for fictional order lookup and automated evaluation. [Arabic guide](START_HERE_AR.md).
+
 ## Features
 
 - Streamlit chat interface with Arabic right-to-left support and an Arabic/English language selector.
@@ -113,3 +115,22 @@ The evaluator checks expected facts, forbidden claims, and whether the appropria
 
 **Built a bilingual Arabic/English customer-support agent in Python with order-lookup, refund-eligibility, and FAQ tools, plus an optional OpenAI tool-calling integration.**
 **Designed Arabic and English automated regression checks for grounded answers, correct tool use, unknown-order handling, and preventing false claims that refunds were processed.**
+
+## Optional voice controls
+
+Use a recent Streamlit build with [Components v2](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component).
+For an older installation, run `python -m pip install --upgrade streamlit` in the project environment.
+Older versions without v2 continue to support typed chat.
+
+1. Start the app locally and select English or العربية. Choose the local demo and use fictional examples.
+2. Tap the microphone icon. Grant microphone permission only if you want to dictate. Try “How long does shipping take?” or “مدة الشحن كام؟”.
+3. Pause between phrases. Tap the microphone again to finish or wait for 15 seconds of inactivity. If the browser ends the session early, tap again to continue from the existing draft. Check the editable transcript, particularly IDs like `ORD-1001`, then choose **Send question**. Dictation alone never submits a question to the agent.
+4. Tap the speaker icon to hear the latest assistant message. Tap again to stop it. The voice follows the original reply language.
+
+The app uses browser speech features on demand. The [recognizer](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may send audio to a speech provider and require internet access.
+[Synthesis voices](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/getVoices) depend on your browser and device and may also use remote services.
+Use typed chat with local mode for offline operation. No speech API key is required. This feature does not store audio in the application.
+If recognition is unavailable, try localhost or HTTPS in a supported browser, check permission, or keep typing.
+
+Run `node --test tests/voice.test.mjs tests/site.test.mjs` with Node.js 20+ to exercise the controls with simulated speech APIs.
+The Python suite checks prompt handling with a simulated Streamlit component. For manual verification, test both languages, cancel and deny recording, review the draft, send once, clear chat, and check playback on a real device.
