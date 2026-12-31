@@ -70,6 +70,13 @@ class OrderIdFormatTests(unittest.TestCase):
 
     def test_malformed_ids_prompt_for_correction_before_any_tool_call(self):
         cases = (
+            ("en", "Refund ORD-1002 or ORD-?", "order ID"),
+            ("ar", "تتبع ORD-١٠٠١ وORD؟", "رقم الطلب"),
+            ("en", "When will ORD- ship?", "order ID"),
+            ("ar", "موعد الشحن للطلب ORD-؟", "رقم الطلب"),
+            ("en", "Refund ORD1002 or ORD–1003?", "order ID"),
+            ("ar", "تتبع ORD-١٠٠١ أو ORD\u202f١٠٠٢", "رقم الطلب"),
+            ("en", "Track ORD1001 or ORD_1002", "order ID"),
             ("en", "Refund ORD-1002-1", "order ID"),
             ("ar", "تتبع ORD-١٠٠١/٢", "رقم الطلب"),
             ("en", "Track ORD-1001 or ORD-1001/02", "order ID"),

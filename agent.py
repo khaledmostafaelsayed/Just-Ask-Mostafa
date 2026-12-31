@@ -70,7 +70,9 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123
 _ORDER_PREFIX = r"\b(?:و|أو|او)?ORD"
 # A word boundary alone would truncate a longer reference such as ORD-1002-1.
 _ORDER_ID = re.compile(_ORDER_PREFIX + r"[- ]?([0-9]{4})\b(?![-/]\d)", re.IGNORECASE)
-_ORDER_CANDIDATE = re.compile(_ORDER_PREFIX + r"[- /_]*\d", re.IGNORECASE)
+# A standalone ORD can be an unfinished reference. Keep compact and
+# underscore-separated candidates, but never match the start of "order".
+_ORDER_CANDIDATE = re.compile(_ORDER_PREFIX + r"(?=\b|\d|_[- /_]*\d)", re.IGNORECASE)
 
 
 def _has_malformed_order_id(text: str) -> bool:
