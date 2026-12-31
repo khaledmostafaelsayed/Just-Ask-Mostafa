@@ -194,7 +194,9 @@ class SupportAgent:
             r"\b(?:ship|shipped|shipping|shipment|deliver|delivered|(?:ال)?(?:شحن|توصيل|تسليم))\b",
             text,
         )
-        policy_question = not order_id and re.search(
+        # A policy phrase can also describe a specific order whose ID is missing.
+        personal_order = re.search(r"\b(?:my order|[لب]?طلبي)\b", text)
+        policy_question = not order_id and not personal_order and re.search(
             r"\b(?:refund policy|return policy|return window|refund tim(?:e|ing)|refund take|"
             r"how long for (?:a )?refund|delivery time|سياسة الاسترجاع|فترة الاسترجاع|"
             r"مدة رد الأموال|متى يرجع المبلغ|متى ترجع الفلوس|وقت الاسترداد|مدة الاسترداد)\b",

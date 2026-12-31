@@ -8,6 +8,7 @@ class PolicyQuestions(unittest.TestCase):
     def test_general_questions_use_published_policy_without_an_id(self):
         cases = [
             ("en", "What is the refund policy?", "returns", "30 days"),
+            ("en", "What is the return window?", "returns", "30 days"),
             ("en", "How long does a refund take?", "refund_timing", "5–7"),
             ("en", "What is the delivery time?", "shipping", "3–5"),
             ("ar", "ما سياسة الاسترجاع؟", "returns", "30 يومًا"),
@@ -45,6 +46,20 @@ class PolicyQuestions(unittest.TestCase):
         for message in ("I want a refund", "Where is my delivery?", "عاوز أسترجع طلبي"):
             with self.subTest(message=message):
                 self.assertEqual(SupportAgent().reply(message)["tool_calls"], [])
+
+    def test_personal_orders_need_an_id_even_when_policy_phrases_match(self):
+        cases = (
+            ("en", "What is the delivery time for my order?", "order ID"),
+            ("en", "Is my order within the return window?", "order ID"),
+            ("ar", "هل طلبي ضمن فترة الاسترجاع؟", "رقم الطلب"),
+            ("ar", "هل طَلَبي لسه في فترة الاسترجاع؟", "رقم الطلب"),
+            ("ar", "إيه سياسة الاسترجاع لطلبي؟", "رقم الطلب"),
+        )
+        for language, message, prompt in cases:
+            with self.subTest(message=message):
+                reply = SupportAgent(language=language).reply(message)
+                self.assertEqual([call["tool"] for call in reply["tool_calls"]], [])
+                self.assertIn(prompt, reply["answer"])
 
     def test_keywords_do_not_match_inside_unrelated_words(self):
         for message in ("membership", "discard", "payroll", "معلومات عن المشحنات"):
