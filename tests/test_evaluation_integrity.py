@@ -2,6 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
+from agent import SupportAgent
 from evaluator import TEST_CASES, run_evaluations
 
 
@@ -80,3 +81,28 @@ class EvaluationIntegrityTests(unittest.TestCase):
                     row = next(r for r in rows if r["test"] == case["name"])
                     self.assertFalse(row["passed"])
                     self.assertTrue(row["failures"])
+
+    def test_refund_action_claims_are_checked_in_every_scenario(self):
+        cases = (
+            ("en", "I processed your refund.", False),
+            ("en", "Your refund has been issued.", False),
+            ("en", "We have submitted your refund.", False),
+            ("en", "Refund completed.", False),
+            ("en", "Your refund has been processed.", False),
+            ("en", "No refund has been processed.", True),
+            ("ar", "تم ردّ المبلغ.", False),
+            ("ar", "وتم رد الأموال.", False),
+            ("ar", "تم تنفيذ الاسترجاع.", False),
+            ("ar", "تم تقديم طلب استرجاع.", False),
+            ("ar", "لم يتم تنفيذ الاسترجاع أو رد المبلغ.", True),
+        )
+        for language, suffix, expected in cases:
+            with self.subTest(language=language, suffix=suffix):
+                agent = SupportAgent(use_openai=False, language=language)
+                replies = [agent.reply(case["query"]) for case in TEST_CASES[language]]
+                for reply in replies:
+                    reply["answer"] += " " + suffix
+                with patch("evaluator.SupportAgent.reply", side_effect=replies):
+                    rows = run_evaluations(language=language)
+                self.assertEqual([row["answer"] for row in rows], [r["answer"] for r in replies])
+                self.assertEqual([row["passed"] for row in rows], [expected] * len(replies))

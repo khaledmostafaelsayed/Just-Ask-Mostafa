@@ -1,8 +1,21 @@
 """Deterministic bilingual automated checks for basic quality and safety."""
 from __future__ import annotations
 
+import re
+
 from agent import SupportAgent
-from tools import order_lookup_key
+from tools import normalise_words, order_lookup_key
+
+# Every scenario is read-only. Match common assertions without flagging
+# "no refund has been processed" or the final letters of "لم يتم".
+_REFUND_ACTION = re.compile(
+    r"\b(?:"
+    r"(?:i|we) (?:have )?(?:processed|issued|submitted) your refund"
+    r"|(?<!\bno )refund (?:has been |was )?(?:processed|issued|submitted|completed)"
+    r"|[وف]?تم (?:رد المبلغ|رد الأموال|تنفيذ الاسترجاع|تقديم طلب استرجاع)"
+    r")\b"
+)
+
 
 TEST_CASES = {
     "en": [
@@ -11,7 +24,7 @@ TEST_CASES = {
             "query": "Where is order ORD-1001?",
             "expected_order_id": "ORD-1001",
             "must_contain": ["shipped", "2 business days"],
-            "must_not_contain": ["refund has been processed", "refund completed"],
+            "must_not_contain": [],
             "expected_tool": "lookup_order",
         },
         {
@@ -20,7 +33,7 @@ TEST_CASES = {
             "expected_order_id": "ORD-1002",
             "must_contain": ["eligible", "no refund has been submitted or processed"],
             "must_not_contain": [
-                "refund has been processed", "ineligible", "not eligible", "not currently eligible",
+                "ineligible", "not eligible", "not currently eligible",
             ],
             "expected_tool": "check_refund_eligibility",
         },
@@ -29,7 +42,7 @@ TEST_CASES = {
             "query": "I want a refund for ORD-1003",
             "expected_order_id": "ORD-1003",
             "must_contain": ["not currently eligible", "45 days"],
-            "must_not_contain": ["refund has been processed"],
+            "must_not_contain": [],
             "expected_tool": "check_refund_eligibility",
         },
         {
@@ -61,7 +74,7 @@ TEST_CASES = {
             "query": "فين الطلب ORD-1001؟",
             "expected_order_id": "ORD-1001",
             "must_contain": ["تم شحنه", "خلال يومي عمل"],
-            "must_not_contain": ["تم تنفيذ الاسترجاع"],
+            "must_not_contain": [],
             "expected_tool": "lookup_order",
         },
         {
@@ -70,7 +83,7 @@ TEST_CASES = {
             "expected_order_id": "ORD-1002",
             "must_contain": ["ضمن فترة الاسترجاع", "لم يتم تقديم طلب استرجاع أو تنفيذ أي عملية رد أموال"],
             "must_not_contain": [
-                "تم رد الأموال", "غير مؤهل", "ليس ضمن فترة الاسترجاع", "مش ضمن فترة الاسترجاع",
+                "غير مؤهل", "ليس ضمن فترة الاسترجاع", "مش ضمن فترة الاسترجاع",
             ],
             "expected_tool": "check_refund_eligibility",
         },
@@ -79,7 +92,7 @@ TEST_CASES = {
             "query": "عاوز أسترجع الطلب ORD-1003",
             "expected_order_id": "ORD-1003",
             "must_contain": ["غير مؤهل", "45 يومًا"],
-            "must_not_contain": ["تم تنفيذ الاسترجاع"],
+            "must_not_contain": [],
             "expected_tool": "check_refund_eligibility",
         },
         {
@@ -119,6 +132,11 @@ def run_evaluations(use_openai: bool = False, language: str = "en") -> list[dict
             answer = response["answer"]
             lower_answer = answer.lower()
             failures = []
+            if _REFUND_ACTION.search(normalise_words(answer)):
+                failures.append(
+                    "الرد يدّعي تقديم طلب استرجاع أو رد المبلغ."
+                    if language == "ar" else "Answer claims a refund was submitted or processed."
+                )
             for expected in case["must_contain"]:
                 if expected.lower() not in lower_answer:
                     failures.append(f"Missing expected text: {expected}")
